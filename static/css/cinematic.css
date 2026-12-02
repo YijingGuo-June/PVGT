@@ -1,0 +1,125 @@
+.reel-page {
+  background: #f5f6f8;
+}
+
+.reel {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+}
+
+.reel-heading, .reel-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 0 14px;
+}
+
+.reel-heading h1 {
+  margin: 0;
+  font-size: clamp(25px, 4vw, 36px);
+  line-height: 1.2;
+  letter-spacing: -.03em;
+}
+
+.reel-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #e6e9ef;
+  border-radius: 10px;
+}
+
+.reel-switch button {
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.reel-switch button[aria-pressed="true"] {
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 1px 3px #171e2f17;
+}
+
+.reel-video {
+  display: block;
+  width: 100%;
+  max-height: min(64vh, 640px);
+  aspect-ratio: 16 / 9;
+  background: #132028;
+  border-radius: 12px;
+}
+
+.reel-caption {
+  margin: 11px 0 20px;
+}
+
+.reel-caption h2 {
+  margin: 0;
+  font-size: 20px;
+  text-align: left;
+}
+
+.reel-caption span, .reel-back, .reel-note, #reel-status {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.reel-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.reel-grid button {
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 0;
+  text-align: left;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.reel-grid button:hover, .reel-grid button:focus-visible {
+  border-color: #9caace;
+}
+
+.reel-grid button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.reel-grid img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  object-fit: cover;
+  background: #c9d0da;
+}
+
+.reel-grid span {
+  display: block;
+  padding: 7px 8px;
+}
+
+#reel-status:empty {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .reel { padding: 22px 14px 36px; }
+  .reel-heading { align-items: flex-start; flex-direction: column; }
+  .reel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reel-caption { gap: 5px; flex-wrap: wrap; }
+}

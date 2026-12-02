@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PVGT: Pixel-Aware Visual Geometry Transformer for Feed-Forward 3D Reconstruction</title>
+  <meta name="description" content="PVGT couples a full-resolution pixel stream to cross-view attention for feed-forward 3D reconstruction using the original input resolution and global token count.">
+  <meta property="og:title" content="PVGT: Pixel-Aware Visual Geometry Transformer for Feed-Forward 3D Reconstruction">
+  <link rel="canonical" href="https://yijingguo-june.github.io/PVGT/">
+  <meta property="og:url" content="https://yijingguo-june.github.io/PVGT/">
+  <meta property="og:image" content="https://yijingguo-june.github.io/PVGT/static/img/teaser.webp?v=4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css?v=17">
+  <link rel="stylesheet" href="static/css/comparison-images.css?v=1">
+  <script type="importmap">
+    {"imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }}
+  </script>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">PVGT</a>
+    <div class="nav-links">
+      <a href="#overview">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#showcase">Gallery</a>
+      <a href="#comparisons">Compare</a>
+      <a href="cinematic.html">Films</a>
+      <a href="#results">Results</a>
+      <a href="#citation">Citation</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <h1 class="title"><span class="accent">PVGT</span>: Pixel-Aware Visual Geometry Transformer<br>for Feed-Forward 3D Reconstruction</h1>
+  <div class="authors">
+    <span>Yijing Guo<sup>1,2</sup></span>
+    <span>Yujiao Shi<sup>1</sup></span>
+    <span>Xuying Zhang<sup>2,3†</sup></span>
+    <span>Modi Jin<sup>3,2</sup></span>
+    <span>Haoran Li<sup>2</sup></span>
+    <span>Yanwen Ma<sup>4,2</sup></span>
+    <span>Ming-Ming Cheng<sup>3</sup></span>
+    <span>Haoyang Huang<sup>2‡</sup></span>
+    <span>Nan Duan<sup>2</sup></span>
+  </div>
+  <div class="affils">
+    <span><sup>1</sup> ShanghaiTech University</span>
+    <span><sup>2</sup> Joy Future Academy, JD</span>
+    <span><sup>3</sup> Nankai University</span>
+    <span><sup>4</sup> Beihang University</span>
+  </div>
+  <p class="author-note"><sup>‡</sup> Project Lead · <sup>†</sup> Corresponding author</p>
+  <div class="buttons">
+    <a class="btn" href="#" aria-disabled="true">
+      <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Paper</a>
+    <a class="btn" href="#" aria-disabled="true">
+      <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>arXiv</a>
+    <a class="btn" href="https://github.com/YijingGuo-June/PVGT">
+      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code (coming soon)</a>
+    <a class="btn ghost" href="#citation">
+      <svg viewBox="0 0 24 24"><path d="M7 7h4v4H8c0 2 1 3 3 3v2c-3 0-4-2-4-5zm7 0h4v4h-3c0 2 1 3 3 3v2c-3 0-4-2-4-5z" fill="currentColor"/></svg>BibTeX</a>
+  </div>
+</header>
+
+<main>
+
+<section class="wide video-showcase" id="demo-videos" aria-label="Reconstruction videos">
+  <div class="viewer-host">
+    <div class="viewer-workspace demo-workspace" id="demo-workspace">
+      <div class="viewer-toolbar">
+        <h2 class="viewer-title" id="demo-scene-title" aria-live="polite">Clocktower flyover</h2>
+        <div class="viewer-actions">
+          <div class="viewer-stepper" role="group" aria-label="Video cases">
+            <button class="viewer-button viewer-arrow" type="button" data-case-previous aria-label="Previous case" title="Previous case" disabled>
+              <span class="viewer-icon icon-previous" aria-hidden="true"></span>
+            </button>
+            <span class="viewer-case-count" data-case-count aria-hidden="true"></span>
+            <button class="viewer-button viewer-arrow" type="button" data-case-next aria-label="Next case" title="Next case" disabled>
+              <span class="viewer-icon icon-next" aria-hidden="true"></span>
+            </button>
+          </div>
+          <button class="viewer-button viewer-action" type="button" id="demo-play" aria-label="Pause videos" disabled>
+            <span class="viewer-icon icon-play" aria-hidden="true"></span><span class="viewer-action-label">Pause</span>
+          </button>
+          <button class="viewer-button viewer-action" type="button" data-viewer-expand aria-label="Expand viewer" aria-controls="viewer-dialog" aria-expanded="false">
+            <span class="viewer-icon icon-expand" aria-hidden="true"></span><span class="viewer-action-label">Expand</span>
+          </button>
+        </div>
+      </div>
+      <div class="viewer-segments demo-view-modes" role="group" aria-label="Expanded video layout">
+        <button type="button" data-demo-view="compare" aria-pressed="true">Compare</button>
+        <button type="button" data-demo-view="input" aria-pressed="false">Input</button>
+        <button type="button" data-demo-view="reconstruction" aria-pressed="false">PVGT</button>
+      </div>
+      <div class="show-grid demo-video-grid" data-view="compare" aria-busy="true">
+        <div class="show-pane" data-demo-pane="input">
+          <div class="vlabel">Input Video</div>
+          <video id="demo-input" aria-label="Input video" muted playsinline preload="auto"></video>
+        </div>
+        <div class="show-pane" data-demo-pane="reconstruction">
+          <div class="vlabel ours">PVGT Reconstruction</div>
+          <video id="demo-reconstruction" aria-label="PVGT reconstruction" muted playsinline preload="auto"></video>
+        </div>
+      </div>
+      <div id="demo-status" role="status"></div>
+      <div class="viewer-picker">
+        <div class="scene-strip demo-strip" role="group" aria-label="Video examples">
+          <button class="thumb" type="button" data-demo-scene="clocktower" aria-pressed="false">
+            <span class="thumb-media"><img src="static/show/thumb_clocktower.jpg?v=15" alt="" width="320" height="180" decoding="async"></span>
+            <span class="thumb-title">Clocktower flyover</span>
+          </button>
+          <button class="thumb" type="button" data-demo-scene="parkour" aria-pressed="false">
+            <span class="thumb-media"><img src="static/show/thumb_parkour.jpg?v=12" alt="" width="320" height="180" decoding="async"></span>
+            <span class="thumb-title">Parkour vault</span>
+          </button>
+          <button class="thumb" type="button" data-demo-scene="stone_window_fpv" aria-pressed="false">
+            <span class="thumb-media"><img src="static/show/thumb_stone_window_fpv.jpg?v=12" alt="" width="320" height="180" decoding="async"></span>
+            <span class="thumb-title">Stone window FPV</span>
+          </button>
+          <button class="thumb" type="button" data-demo-scene="superga_hd" aria-pressed="false">
+            <span class="thumb-media"><img src="static/show/thumb_superga_hd.jpg?v=12" alt="" width="320" height="180" decoding="async"></span>
+            <span class="thumb-title">Superga Basilica</span>
+          </button>
+          <button class="thumb" type="button" data-demo-scene="breakdance_flare" aria-pressed="false">
+            <span class="thumb-media"><img src="static/show/thumb_breakdance_flare.jpg?v=12" alt="" width="320" height="180" decoding="async"></span>
+            <span class="thumb-title">Breakdance flare</span>
+          </button>
+          <button class="thumb" type="button" data-demo-scene="snow_fortress" aria-pressed="false">
+            <span class="thumb-media"><img src="static/show/thumb_snow_fortress.jpg?v=14" alt="" width="320" height="180" decoding="async"></span>
+            <span class="thumb-title">Snowbound fortress</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tldr" id="overview">
+  <p><b>TL;DR</b> — Instead of feeding more tokens into global attention, PVGT pairs sub-patch pixel <em>cells</em> with the transformer's <em>existing attention heads</em>. Each cell steers its head's cross-view attention and is updated by that head's output, so pixel detail both shapes and absorbs multi-view reasoning, at the original resolution and token count.</p>
+</section>
+
+<section class="wide">
+  <figure>
+    <img src="static/img/teaser.webp?v=4" width="2400" height="828" alt="Zoomed VGGT-Ω-416 and PVGT reconstruction details, a dynamic PVGT point cloud with input frames and a six-dataset pose radar chart" loading="eager">
+    <figcaption><b>PVGT recovers camera poses and fine-grained 3D geometry from unposed images.</b> The left compares zoomed regions A–D against VGGT-Ω-416. The center shows the PVGT point cloud and input frames from a dynamic sequence. The radar chart compares pose AUC@3° for PVGT, VGGT-Ω-416 and VGGT-Ω-FT across six datasets, with axis limits in brackets.</figcaption>
+  </figure>
+</section>
+
+<section class="stats">
+  <div class="stat"><div class="num">46.5 → <b>51.5</b></div><div class="lbl">mean pose AUC@3° vs. VGGT-Ω-416</div></div>
+  <div class="stat"><div class="num">0.063 → <b>0.037</b></div><div class="lbl">mean depth AbsRel vs. VGGT-Ω-416</div></div>
+  <div class="stat"><div class="num">45.9 → <b>48.8</b></div><div class="lbl">mean pose AUC@3° with DA3-Giant</div></div>
+  <div class="stat"><div class="num"><b>+0.8%</b></div><div class="lbl">parameters over VGGT-Ω-416, zero extra global tokens</div></div>
+</section>
+
+<section class="narrow">
+  <h2>Abstract</h2>
+  <p>Feed-forward 3D reconstruction recovers camera poses and dense geometry from unposed images. Fine geometric details remain hard to align across views because multi-view attention operates on patch tokens. Bicubic upsampling reduces depth errors at geometric boundaries using the same input information, while more accurate intermediate 2D matches yield inconsistent reconstruction gains.</p>
+  <p><b>PVGT</b> couples a full-resolution pixel stream to cross-view attention at the original input resolution and global token count. Each attention head is paired with a spatially anchored sub-patch cell. The cell modulates queries, keys and values, and the attention output updates the cell with cross-view context.</p>
+  <p>Across the six VGGT-Ω benchmarks, PVGT raises mean pose AUC@3° from 46.5 to 51.5 and lowers mean depth AbsRel from 0.063 to 0.037 with 0.8% additional parameters. The same design raises mean pose AUC@3° on DA3-Giant from 45.9 to 48.8.</p>
+</section>
+
+<section class="narrow">
+  <h2>Why pixels?</h2>
+  <div class="split">
+    <div>
+      <p>Points reconstructed from different views of the same wall often fail to merge into one thin surface. Small errors in depth and pose need precise reading of visual evidence across views, yet cross-view attention in VGGT-style models only ever sees one shared token per 16×16 patch.</p>
+      <p>In diagnostics on pretrained VGGT-Ω-416, bicubic interpolation lowered boundary depth error on MVS-Synth, BlendedMVS and TartanAir. Attention peaks aligned best with ground-truth matches in intermediate layers. Refining intermediate 2D matches and feeding their features back yielded inconsistent 3D gains.</p>
+    </div>
+    <figure class="side">
+      <img src="static/img/attention.webp?v=4" width="1200" height="1059" alt="Cross-view attention maps at layers 12 and 24 and a plot of ground-truth-aligned peaks" loading="lazy">
+      <figcaption><b>Cross-view attention localizes matches best in intermediate layers.</b> The upper panels compare attention at layers 12 and 24, averaged over all 16 heads in frozen VGGT-Ω-416. The plot shows the share of peaks within 1% of the image diagonal from the ground-truth match.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="wide" id="method">
+  <h2>Method</h2>
+  <figure>
+    <img src="static/img/method.webp?v=4" width="2400" height="1194" alt="PVGT architecture showing DINOv3 pixel exchange, head-aligned cells and geometry prediction" loading="lazy">
+    <figcaption><b>PVGT architecture.</b> A full-resolution pixel stream exchanges features with DINOv3 patch tokens. In the later cross-view layers, sub-patch cells exchange information with their paired heads. The dense prediction head then uses the updated cells, the pixel map and the patch tokens.</figcaption>
+  </figure>
+  <div class="cards">
+    <div class="card">
+      <div class="card-idx">01</div>
+      <h3>Context-aware pixel stream</h3>
+      <p>A three-layer convolutional stem extracts a full-resolution, 32-channel pixel map. After DINOv3 blocks 5, 12, 18 and 24, each patch token and its 256 pixel features exchange information, followed by a depthwise convolution across patch boundaries.</p>
+    </div>
+    <div class="card">
+      <div class="card-idx">02</div>
+      <h3>One sub-patch cell per head</h3>
+      <p>In VGGT-Ω, each 16×16 patch forms a 4×4 grid of cells, with 4×4 pixels per cell. Each cell is paired with one of the 16 attention heads in the last 11 global layers. The original patch-token sequence length is preserved.</p>
+    </div>
+    <div class="card">
+      <div class="card-idx">03</div>
+      <h3>Bidirectional exchange</h3>
+      <p>A cell adds zero-initialized residuals to its head's query, key and value, steering how evidence is selected across views. The head writes its output back into the cell, so sub-patch features accumulate cross-view context across successive layers.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wide showcase" id="showcase">
+  <h2>Reconstruction Gallery</h2>
+  <div class="viewer-host">
+    <div class="viewer-workspace gallery-workspace" id="gallery-workspace">
+      <div class="viewer-toolbar">
+        <div class="viewer-selection">
+          <h3 class="viewer-title" id="show-title" aria-live="polite">Reconstruction</h3>
+          <span class="viewer-mode" id="show-mode">Interactive 3D</span>
+        </div>
+        <div class="viewer-actions">
+          <div class="viewer-stepper" role="group" aria-label="Reconstruction cases">
+            <button class="viewer-button viewer-arrow" type="button" data-case-previous aria-label="Previous case" title="Previous case" disabled>
+              <span class="viewer-icon icon-previous" aria-hidden="true"></span>
+            </button>
+            <span class="viewer-case-count" data-case-count aria-hidden="true"></span>
+            <button class="viewer-button viewer-arrow" type="button" data-case-next aria-label="Next case" title="Next case" disabled>
+              <span class="viewer-icon icon-next" aria-hidden="true"></span>
+            </button>
+          </div>
+          <button class="viewer-button viewer-action" type="button" data-viewer-expand aria-label="Expand viewer" aria-controls="viewer-dialog" aria-expanded="false">
+            <span class="viewer-icon icon-expand" aria-hidden="true"></span><span class="viewer-action-label">Expand</span>
+          </button>
+        </div>
+      </div>
+      <div class="show-pane pov-viewer">
+        <div class="show-3d" id="show-3d"></div>
+        <video id="show-film" class="show-film" aria-label="PVGT cinematic reconstruction"
+          controls playsinline muted preload="none" hidden></video>
+        <div class="loading on" id="show-loading" role="status">Loading point cloud…</div>
+      </div>
+      <div class="viewer-bar show-bar">
+        <div class="show-playback">
+          <button class="mini" type="button" id="show-film-toggle" aria-pressed="false" hidden>Watch film</button>
+          <button class="mini cine active" type="button" id="show-play" disabled>Play</button>
+          <label class="show-frame-control" id="show-frame-control" hidden>
+            <span>View</span>
+            <input type="range" id="show-step" min="1" max="1" value="1" aria-label="Reconstruction view">
+            <output id="show-frame-number" for="show-step"></output>
+          </label>
+        </div>
+        <div class="ctrl">
+          <label><input type="checkbox" id="show-cams" checked> Cameras</label>
+          <label>Point size <input type="range" id="show-size" min="0.5" max="2" step="0.1" value="1"></label>
+          <button class="mini" type="button" id="show-reset">Reset view</button>
+        </div>
+      </div>
+      <div class="viewer-picker" id="show-scene-picker" hidden>
+        <div class="picker-toolbar">
+          <div class="viewer-segments" id="show-scene-groups" role="group" aria-label="Scene type">
+            <button type="button" data-show-kind="static" aria-controls="show-strip" aria-pressed="true">Static</button>
+            <button type="button" data-show-kind="dynamic" aria-controls="show-strip-dyn" aria-pressed="false">Dynamic</button>
+          </div>
+          <p class="viewer-credit" id="show-credit" hidden>Footage from <a rel="noopener"></a></p>
+        </div>
+        <div class="scene-strip show-strip" id="show-strip" role="group" aria-label="Static scenes"></div>
+        <div class="scene-strip show-strip" id="show-strip-dyn" role="group" aria-label="Dynamic scenes" hidden></div>
+      </div>
+    </div>
+  </div>
+  <h3 class="show-pov-title">Point-of-View Comparison</h3>
+  <div class="pov-video">
+    <div class="pov-labels" aria-hidden="true">
+      <span class="vlabel">Input Video</span>
+      <span class="vlabel ours">Estimated Camera View</span>
+    </div>
+    <video id="show-video" aria-label="Input video and pose-aligned PVGT reconstruction"
+      muted loop playsinline controls preload="metadata"></video>
+  </div>
+</section>
+
+<section class="wide compare-section" id="comparisons" aria-labelledby="compare-title">
+  <h2 id="compare-title">Reconstruction comparisons</h2>
+  <p class="sub">VGGT-Ω and PVGT rendered from matched viewpoints. Each box marks the detail shown below.</p>
+  <div class="compare-gallery">
+    <figure class="compare-card" id="comparison-03">
+      <h3>Red climbing wall</h3>
+      <div class="compare-overview"><img src="static/show/comparison-images/03_overview.webp" width="800" height="476" alt="Red climbing wall reconstructed by PVGT" loading="lazy" decoding="async"><span class="compare-region" style="--x:17.310924%;--y:58.529412%;--w:21.764706%;--h:31.764706%" aria-hidden="true"></span></div>
+      <div class="compare-pair">
+        <div><span>VGGT-Ω</span><img src="static/show/comparison-images/03_omega.webp" width="259" height="216" alt="Red climbing wall matched detail, VGGT-Omega" loading="lazy" decoding="async"></div>
+        <div><span>PVGT (Ours)</span><img src="static/show/comparison-images/03_pvgt.webp" width="259" height="216" alt="Red climbing wall matched detail, PVGT" loading="lazy" decoding="async"></div>
+      </div>
+      <figcaption><a href="https://www.eth3d.net/datasets" rel="noopener noreferrer">ETH3D boulders · Thomas Schöps et al.</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener noreferrer">CC BY-NC-SA 4.0</a></figcaption>
+    </figure>
+    <figure class="compare-card" id="comparison-04">
+      <h3>Prickly pear</h3>
+      <div class="compare-overview"><img src="static/show/comparison-images/04_overview.webp" width="788" height="470" alt="Prickly pear reconstructed by PVGT" loading="lazy" decoding="async"><span class="compare-region" style="--x:14.984802%;--y:18.723404%;--w:33.799392%;--h:49.361702%" aria-hidden="true"></span></div>
+      <div class="compare-pair">
+        <div><span>VGGT-Ω</span><img src="static/show/comparison-images/04_omega.webp" width="278" height="232" alt="Prickly pear matched detail, VGGT-Omega" loading="lazy" decoding="async"></div>
+        <div><span>PVGT (Ours)</span><img src="static/show/comparison-images/04_pvgt.webp" width="278" height="232" alt="Prickly pear matched detail, PVGT" loading="lazy" decoding="async"></div>
+      </div>
+      <figcaption><a href="https://www.pexels.com/video/cactus-plants-in-the-outdoors-7348458/" rel="noopener noreferrer">RDNE Stock project</a> · <a href="https://www.pexels.com/license/" rel="noopener noreferrer">Pexels License</a></figcaption>
+    </figure>
+    <figure class="compare-card" id="comparison-02">
+      <h3>Buddha relief</h3>
+      <div class="compare-overview"><img src="static/show/comparison-images/02_overview.webp" width="800" height="476" alt="Buddha relief reconstructed by PVGT" loading="lazy" decoding="async"><span class="compare-region" style="--x:52.857143%;--y:13.750000%;--w:15.928571%;--h:23.250000%" aria-hidden="true"></span></div>
+      <div class="compare-pair">
+        <div><span>VGGT-Ω</span><img src="static/show/comparison-images/02_omega.webp" width="223" height="186" alt="Buddha relief matched detail, VGGT-Omega" loading="lazy" decoding="async"></div>
+        <div><span>PVGT (Ours)</span><img src="static/show/comparison-images/02_pvgt.webp" width="223" height="186" alt="Buddha relief matched detail, PVGT" loading="lazy" decoding="async"></div>
+      </div>
+      <figcaption><a href="https://www.pexels.com/video/buddha-wall-sculpture-5547021/" rel="noopener noreferrer">Naresh Babu</a> · <a href="https://www.pexels.com/license/" rel="noopener noreferrer">Pexels License</a></figcaption>
+    </figure>
+    <figure class="compare-card" id="comparison-10">
+      <h3>Coffee beans</h3>
+      <div class="compare-overview"><img src="static/show/comparison-images/10_overview.webp" width="800" height="476" alt="Coffee beans reconstructed by PVGT" loading="lazy" decoding="async"><span class="compare-region" style="--x:45.083056%;--y:55.348837%;--w:27.774086%;--h:40.465116%" aria-hidden="true"></span></div>
+      <div class="compare-pair">
+        <div><span>VGGT-Ω</span><img src="static/show/comparison-images/10_omega.webp" width="418" height="348" alt="Coffee beans matched detail, VGGT-Omega" loading="lazy" decoding="async"></div>
+        <div><span>PVGT (Ours)</span><img src="static/show/comparison-images/10_pvgt.webp" width="418" height="348" alt="Coffee beans matched detail, PVGT" loading="lazy" decoding="async"></div>
+      </div>
+      <figcaption><a href="https://www.pexels.com/video/a-close-up-shot-of-coffee-beans-4405454/" rel="noopener noreferrer">R Bude</a> · <a href="https://www.pexels.com/license/" rel="noopener noreferrer">Pexels License</a></figcaption>
+    </figure>
+    <figure class="compare-card" id="comparison-11">
+      <h3>Fungi on fallen wood</h3>
+      <div class="compare-overview"><img src="static/show/comparison-images/11_overview.webp" width="800" height="476" alt="Fungi on fallen wood reconstructed by PVGT" loading="lazy" decoding="async"><span class="compare-region" style="--x:9.646539%;--y:30.927835%;--w:34.977909%;--h:51.030928%" aria-hidden="true"></span></div>
+      <div class="compare-pair">
+        <div><span>VGGT-Ω</span><img src="static/show/comparison-images/11_omega.webp" width="475" height="396" alt="Fungi on fallen wood matched detail, VGGT-Omega" loading="lazy" decoding="async"></div>
+        <div><span>PVGT (Ours)</span><img src="static/show/comparison-images/11_pvgt.webp" width="475" height="396" alt="Fungi on fallen wood matched detail, PVGT" loading="lazy" decoding="async"></div>
+      </div>
+      <figcaption><a href="https://www.pexels.com/video/red-mushrooms-growing-on-fallen-log-in-forest-36246737/" rel="noopener noreferrer">Andrew Swarga</a> · <a href="https://www.pexels.com/license/" rel="noopener noreferrer">Pexels License</a></figcaption>
+    </figure>
+    <figure class="compare-card" id="comparison-20">
+      <h3>Sliced mushrooms</h3>
+      <div class="compare-overview"><img src="static/show/comparison-images/20_overview.webp" width="800" height="412" alt="Sliced mushrooms reconstructed by PVGT" loading="lazy" decoding="async"><span class="compare-region" style="--x:28.527607%;--y:34.110429%;--w:33.006135%;--h:48.098160%" aria-hidden="true"></span></div>
+      <div class="compare-pair">
+        <div><span>VGGT-Ω</span><img src="static/show/comparison-images/20_omega.webp" width="538" height="448" alt="Sliced mushrooms matched detail, VGGT-Omega" loading="lazy" decoding="async"></div>
+        <div><span>PVGT (Ours)</span><img src="static/show/comparison-images/20_pvgt.webp" width="538" height="448" alt="Sliced mushrooms matched detail, PVGT" loading="lazy" decoding="async"></div>
+      </div>
+      <figcaption><a href="https://mixkit.co/free-stock-video/pile-of-sliced-mushrooms-viewed-very-closely-18315/" rel="noopener noreferrer">Mixkit</a> · <a href="https://mixkit.co/license/modal/videoFree/" rel="noopener noreferrer">License</a></figcaption>
+    </figure>
+    <figure class="compare-card" id="comparison-22">
+      <h3>Kiwi slices</h3>
+      <div class="compare-overview"><img src="static/show/comparison-images/22_overview.webp" width="800" height="422" alt="Kiwi slices reconstructed by PVGT" loading="lazy" decoding="async"><span class="compare-region" style="--x:53.820034%;--y:38.858234%;--w:38.285229%;--h:55.857385%" aria-hidden="true"></span></div>
+      <div class="compare-pair">
+        <div><span>VGGT-Ω</span><img src="static/show/comparison-images/22_omega.webp" width="451" height="376" alt="Kiwi slices matched detail, VGGT-Omega" loading="lazy" decoding="async"></div>
+        <div><span>PVGT (Ours)</span><img src="static/show/comparison-images/22_pvgt.webp" width="451" height="376" alt="Kiwi slices matched detail, PVGT" loading="lazy" decoding="async"></div>
+      </div>
+      <figcaption><a href="https://www.pexels.com/video/slices-of-kiwi-fruit-7677577/" rel="noopener noreferrer">Mikhail Nilov</a> · <a href="https://www.pexels.com/license/" rel="noopener noreferrer">Pexels License</a></figcaption>
+    </figure>
+    <figure class="compare-card" id="comparison-24">
+      <h3>Spice tray divider</h3>
+      <div class="compare-overview"><img src="static/show/comparison-images/24_overview.webp" width="800" height="293" alt="Spice tray divider reconstructed by PVGT" loading="lazy" decoding="async"><span class="compare-region" style="--x:65.019011%;--y:35.915716%;--w:22.813688%;--h:33.269962%" aria-hidden="true"></span></div>
+      <div class="compare-pair">
+        <div><span>VGGT-Ω</span><img src="static/show/comparison-images/24_omega.webp" width="360" height="300" alt="Spice tray divider matched detail, VGGT-Omega" loading="lazy" decoding="async"></div>
+        <div><span>PVGT (Ours)</span><img src="static/show/comparison-images/24_pvgt.webp" width="360" height="300" alt="Spice tray divider matched detail, PVGT" loading="lazy" decoding="async"></div>
+      </div>
+      <figcaption><a href="https://www.pexels.com/video/vibrant-spice-market-with-various-aromatic-spices-34863442/" rel="noopener noreferrer">Sururi Ballıdağ Director</a> · <a href="https://www.pexels.com/license/" rel="noopener noreferrer">Pexels License</a></figcaption>
+    </figure>
+    <figure class="compare-card" id="comparison-25">
+      <h3>Clay vessel rim</h3>
+      <div class="compare-overview"><img src="static/show/comparison-images/25_overview.webp" width="792" height="572" alt="Clay vessel rim reconstructed by PVGT" loading="lazy" decoding="async"><span class="compare-region" style="--x:40.209790%;--y:30.069930%;--w:26.373626%;--h:38.461538%" aria-hidden="true"></span></div>
+      <div class="compare-pair">
+        <div><span>VGGT-Ω</span><img src="static/show/comparison-images/25_omega.webp" width="264" height="220" alt="Clay vessel rim matched detail, VGGT-Omega" loading="lazy" decoding="async"></div>
+        <div><span>PVGT (Ours)</span><img src="static/show/comparison-images/25_pvgt.webp" width="264" height="220" alt="Clay vessel rim matched detail, PVGT" loading="lazy" decoding="async"></div>
+      </div>
+      <figcaption><a href="https://www.pexels.com/video/top-view-footage-of-clay-pots-8063938/" rel="noopener noreferrer">ROMAN ODINTSOV</a> · <a href="https://www.pexels.com/license/" rel="noopener noreferrer">Pexels License</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+
+<section class="wide" id="results">
+  <h2>Qualitative results</h2>
+  <figure>
+    <img src="static/img/clouds.webp?v=4" width="2400" height="1667" alt="Point clouds and blue insets for ground truth, π³, π⁴, DA3-Giant, VGGT-Ω-416 and PVGT" loading="lazy" class="maxw-900">
+    <figcaption><b>Point clouds from 2, 10 and 2 unposed views, top to bottom.</b> Each prediction is Sim(3)-aligned to ground truth and rendered from a shared viewpoint. Blue insets show thin structures and facade geometry.</figcaption>
+  </figure>
+  <figure>
+    <img src="static/img/wall.webp?v=3" width="2400" height="839" alt="Aligned edge-on wall reconstructions with colored points from three views and ground-truth insets" loading="lazy">
+    <figcaption><b>Cross-view wall alignment on 10-view sequences.</b> Three reconstructed views are highlighted in color on an edge-on point cloud. The inset magnifies a 0.4 m region with 5 cm grid spacing. A thin band along the dashed ground-truth line shows where the views align.</figcaption>
+  </figure>
+  <figure>
+    <img src="static/img/depth.webp?v=4" width="2400" height="1120" alt="Depth maps from seven reconstruction models alongside input images and ground-truth depth" loading="lazy">
+    <figcaption><b>Qualitative depth comparison.</b> Predictions are aligned per frame to ground truth in inverse depth. Colors use the shared 2nd–98th ground-truth percentile range, with light gray marking invalid ground-truth depth.</figcaption>
+  </figure>
+</section>
+
+<section class="wide" id="quantitative-results">
+  <h2>Quantitative results</h2>
+  <p class="sub">Zero-shot camera pose and depth on 67 scenes across six datasets, with ten fixed frames per scene. VGGT-Ω-416 denotes the official reproduction checkpoint. VGGT-Ω-FT uses PVGT’s training data and schedule. DAGE runs without refinement, and DA3 uses poses from its ray head.</p>
+  <p class="suite-summary">PVGT ranks first or ties for first in all 12 depth comparisons and in 9 of 12 pose comparisons.</p>
+  <div class="tabs" id="table-tabs" role="group" aria-label="Benchmark metric">
+    <button class="tab active" type="button" data-t="pose" aria-pressed="true" aria-controls="res-table">Pose · AUC@3°</button>
+    <button class="tab" type="button" data-t="pose30" aria-pressed="false" aria-controls="res-table">Pose · AUC@30°</button>
+    <button class="tab" type="button" data-t="delta" aria-pressed="false" aria-controls="res-table">Depth · δ<sub>1.25</sub></button>
+    <button class="tab" type="button" data-t="depth" aria-pressed="false" aria-controls="res-table">Depth · AbsRel</button>
+  </div>
+  <div class="table-wrap"><table class="res" id="res-table" aria-label="VGGT-Ω benchmark suite"></table></div>
+  <p class="table-note">Higher AUC and δ<sub>1.25</sub> are better and both are shown in percent. Lower AbsRel is better. <b>Bold</b> and <u>underline</u> mark first and second place, with ties sharing the same mark. Means average the displayed per-dataset scores.</p>
+
+  <h3 class="transfer-title" id="da3-transfer-title">Transfer to DA3-Giant</h3>
+    <p class="table-note">Means over the six VGGT-Ω datasets. DA3-FT and DA3 + PVGT start from DA3-Giant-1.1 and share the 40-epoch fine-tuning protocol. Pose comes from the DA3 ray head.</p>
+    <div class="table-wrap">
+      <table class="res" id="da3-transfer" aria-label="Transfer to DA3-Giant">
+        <thead>
+          <tr><th scope="col">Method</th><th scope="col">AUC@3° (%) ↑</th><th scope="col">AUC@30° (%) ↑</th><th scope="col">δ<sub>1.25</sub> (%) ↑</th><th scope="col">AbsRel ↓</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">DA3-Giant-1.1</th><td><u>45.9</u></td><td>81.6</td><td>95.4</td><td>0.054</td></tr>
+          <tr><th scope="row">DA3-FT</th><td>42.5</td><td><u>82.8</u></td><td><u>95.7</u></td><td><u>0.051</u></td></tr>
+          <tr class="ours"><th scope="row">DA3 + PVGT</th><td><b>48.8</b></td><td><b>85.3</b></td><td><b>95.9</b></td><td><b>0.047</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+  <h3 class="transfer-title">Additional benchmark results</h3>
+  <details class="result-details">
+    <summary>Pose and reconstruction on the DA3 benchmark</summary>
+    <p class="table-note">Zero-shot RGB-only evaluation on five official DA3 splits, with up to 100 views per scene. AUC and F1 are in percent, and DTU Chamfer distance is in millimeters.</p>
+    <div class="table-wrap">
+      <table class="res" id="da3-benchmark" aria-label="Pose and reconstruction on the DA3 benchmark">
+        <thead>
+          <tr><th scope="colgroup" colspan="1"></th><th scope="colgroup" colspan="3">HiRoom</th><th scope="colgroup" colspan="3">ETH3D</th><th scope="colgroup" colspan="3">DTU</th><th scope="colgroup" colspan="3">7 Scenes</th><th scope="colgroup" colspan="3">ScanNet++</th></tr>
+          <tr><th scope="col">Method</th><th scope="col">@3° ↑</th><th scope="col">@30° ↑</th><th scope="col">F1 ↑</th><th scope="col">@3° ↑</th><th scope="col">@30° ↑</th><th scope="col">F1 ↑</th><th scope="col">@3° ↑</th><th scope="col">@30° ↑</th><th scope="col">CD ↓</th><th scope="col">@3° ↑</th><th scope="col">@30° ↑</th><th scope="col">F1 ↑</th><th scope="col">@3° ↑</th><th scope="col">@30° ↑</th><th scope="col">F1 ↑</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">π³</th><td>66.8</td><td>94.8</td><td>75.7</td><td>32.8</td><td>85.8</td><td>68.4</td><td>63.1</td><td>94.9</td><td>3.10</td><td>25.6</td><td>86.0</td><td>41.4</td><td>52.0</td><td>93.1</td><td>60.9</td></tr>
+          <tr><th scope="row">VGGT-1B</th><td>48.1</td><td>88.1</td><td>55.5</td><td>29.3</td><td>81.7</td><td>62.7</td><td>79.6</td><td>85.3</td><td>1.96</td><td>23.1</td><td>84.7</td><td>47.7</td><td>59.6</td><td>94.4</td><td>67.7</td></tr>
+          <tr><th scope="row">DA3-Giant-1.1</th><td><u>81.1</u></td><td><u>96.4</u></td><td><u>86.8</u></td><td><u>46.1</u></td><td>90.7</td><td><b>77.4</b></td><td><u>94.2</u></td><td><u>99.4</u></td><td><u>1.75</u></td><td><u>27.2</u></td><td><b>86.7</b></td><td><u>51.1</u></td><td><b>83.2</b></td><td><b>98.1</b></td><td><b>77.7</b></td></tr>
+          <tr><th scope="row">VGGT-Ω-416</th><td>76.4</td><td>94.8</td><td>78.3</td><td>42.5</td><td><u>91.7</u></td><td><u>76.5</u></td><td>93.9</td><td><u>99.4</u></td><td>2.29</td><td><b>27.8</b></td><td>86.4</td><td>50.0</td><td>80.1</td><td>97.7</td><td>68.2</td></tr>
+          <tr><th scope="row">VGGT-Ω-FT</th><td>74.3</td><td>94.8</td><td>81.9</td><td>37.2</td><td>90.5</td><td>76.1</td><td>92.3</td><td>99.2</td><td>1.94</td><td><u>27.2</u></td><td>86.4</td><td>50.6</td><td>76.9</td><td>97.4</td><td>67.9</td></tr>
+          <tr class="ours"><th scope="row">PVGT (ours)</th><td><b>91.3</b></td><td><b>98.9</b></td><td><b>91.7</b></td><td><b>51.3</b></td><td><b>93.3</b></td><td>74.5</td><td><b>95.9</b></td><td><b>99.6</b></td><td><b>1.64</b></td><td>26.9</td><td><u>86.5</u></td><td><b>51.3</b></td><td><u>80.9</u></td><td><u>97.9</u></td><td><u>74.1</u></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <details class="result-details">
+    <summary>Boundary and interior depth</summary>
+    <p class="table-note">AbsRel (%) on 109 ten-frame sequences at the 416 input budget. Nine of 13 ETH3D scenes contain boundary pixels.</p>
+    <p class="table-note"><b>Near depth edges</b></p>
+    <div class="table-wrap">
+      <table class="res" id="depth-boundary" aria-label="Depth near edges">
+        <thead>
+          <tr><th scope="col">Method</th><th scope="col">Sintel</th><th scope="col">ETH3D</th><th scope="col">DR-test</th><th scope="col">DR-val</th><th scope="col">Hypersim</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Boundary pixels (%)</th><td>18.6</td><td>0.1</td><td>13.3</td><td>9.7</td><td>19.6</td></tr>
+          <tr><th scope="row">VGGT-Ω-416</th><td><u>14.84</u></td><td>15.22</td><td><b>4.97</b></td><td>4.54</td><td>7.66</td></tr>
+          <tr><th scope="row">VGGT-Ω-FT</th><td>16.41</td><td><u>14.57</u></td><td>5.18</td><td><u>4.49</u></td><td><u>7.29</u></td></tr>
+          <tr class="ours"><th scope="row">PVGT (ours)</th><td><b>12.92</b></td><td><b>7.79</b></td><td><u>5.00</u></td><td><b>4.25</b></td><td><b>7.12</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note"><b>Elsewhere</b></p>
+    <div class="table-wrap">
+      <table class="res" id="depth-interior" aria-label="Interior depth">
+        <thead>
+          <tr><th scope="col">Method</th><th scope="col">Sintel</th><th scope="col">ETH3D</th><th scope="col">DR-test</th><th scope="col">DR-val</th><th scope="col">Hypersim</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">VGGT-Ω-416</th><td><u>7.01</u></td><td><u>0.83</u></td><td>0.99</td><td>1.11</td><td>2.01</td></tr>
+          <tr><th scope="row">VGGT-Ω-FT</th><td>9.07</td><td>1.02</td><td><u>0.89</u></td><td><u>0.88</u></td><td><u>1.46</u></td></tr>
+          <tr class="ours"><th scope="row">PVGT (ours)</th><td><b>4.43</b></td><td><b>0.73</b></td><td><b>0.77</b></td><td><b>0.72</b></td><td><b>1.17</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <details class="result-details">
+    <summary>Factorial tests and ablations</summary>
+    <p class="table-note">Matched 40-epoch schedule. Suite averages use all six datasets. The final column uses boundary pixels only.</p>
+    <div class="table-wrap">
+      <table class="res" id="ablations" aria-label="Factorial tests and ablations">
+        <thead>
+          <tr><th scope="col">Variant</th><th scope="col">AUC@3° (%) ↑</th><th scope="col">AUC@30° (%) ↑</th><th scope="col">Suite AbsRel × 100 ↓</th><th scope="col">Boundary AbsRel (%) ↓</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">VGGT-Ω-FT (no pixel branch)</th><td>43.17</td><td>83.31</td><td>6.35</td><td>9.17</td></tr>
+          <tr><th scope="row">Neither RGB nor sub-patch positions</th><td>43.66</td><td>83.28</td><td>6.17</td><td>9.02</td></tr>
+          <tr><th scope="row">Sub-patch positions only</th><td>43.09</td><td>81.75</td><td>6.20</td><td>9.16</td></tr>
+          <tr><th scope="row">RGB pixels only</th><td>45.30</td><td>84.11</td><td>5.31</td><td><u>8.29</u></td></tr>
+          <tr><th scope="row">One-way exchange (no context update)</th><td>43.93</td><td>82.41</td><td>5.29</td><td>8.84</td></tr>
+          <tr><th scope="row">Explicit matches fed to tokens</th><td>44.05</td><td>84.36</td><td>6.54</td><td>9.80</td></tr>
+          <tr><th scope="row">All heads share the average cell</th><td>41.72</td><td>77.60</td><td>6.49</td><td>9.41</td></tr>
+          <tr><th scope="row">Without auxiliary matching loss</th><td><u>48.12</u></td><td><u>84.58</u></td><td><u>5.11</u></td><td>8.34</td></tr>
+          <tr class="ours"><th scope="row">PVGT (full)</th><td><b>48.93</b></td><td><b>85.63</b></td><td><b>4.03</b></td><td><b>7.94</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <details class="result-details">
+    <summary>Comparison with input upsampling</summary>
+    <p class="table-note">Six-dataset results using ten frames per scene at the native 416 input budget. The 416 → 480 setting uses bicubic upsampling at inference with the same checkpoints.</p>
+    <div class="table-wrap">
+      <table class="res" id="input-upsampling" aria-label="Comparison with input upsampling">
+        <thead>
+          <tr><th scope="col">Method [input budget]</th><th scope="col">AUC@3° (%) ↑</th><th scope="col">AUC@30° (%) ↑</th><th scope="col">AbsRel ↓</th><th scope="col">δ<sub>1.25</sub> (%) ↑</th><th scope="col">Time (ms) ↓</th><th scope="col">Peak memory (GiB) ↓</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">VGGT-Ω-416<span class="res-input"> [416]</span></th><td>43.4</td><td>83.7</td><td>0.064</td><td>95.3</td><td><u>152.4</u></td><td><b>5.60</b></td></tr>
+          <tr><th scope="row">VGGT-Ω-416<span class="res-input"> [416 → 480]</span></th><td><u>44.3</u></td><td><u>84.0</u></td><td>0.063</td><td>95.4</td><td>204.9</td><td>5.94</td></tr>
+          <tr><th scope="row">VGGT-Ω-FT<span class="res-input"> [416]</span></th><td>41.9</td><td>83.1</td><td>0.060</td><td>95.3</td><td><b>152.2</b></td><td><b>5.60</b></td></tr>
+          <tr><th scope="row">VGGT-Ω-FT<span class="res-input"> [416 → 480]</span></th><td>43.2</td><td>83.4</td><td><u>0.059</u></td><td><u>95.5</u></td><td>204.9</td><td>5.94</td></tr>
+          <tr class="ours"><th scope="row">PVGT (ours)<span class="res-input"> [416]</span></th><td><b>48.0</b></td><td><b>86.2</b></td><td><b>0.037</b></td><td><b>97.2</b></td><td>216.9</td><td><u>5.80</u></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<section class="narrow" id="citation">
+  <h2>BibTeX</h2>
+  <div class="bib">
+    <button class="mini copy" id="copy-bib">Copy</button>
+<pre id="bibtex">@unpublished{guo2027pvgt,
+  title  = {{PVGT}: Pixel-Aware Visual Geometry Transformer for Feed-Forward 3D Reconstruction},
+  author = {Guo, Yijing and Shi, Yujiao and Zhang, Xuying
+            and Jin, Modi and Li, Haoran and Ma, Yanwen
+            and Cheng, Ming-Ming and Huang, Haoyang and Duan, Nan},
+  note   = {Manuscript}
+}</pre>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>We thank the authors of <a href="https://vgg-t.github.io/">VGGT</a>, <a href="https://yyfz.github.io/pi3/">π³</a> and <a href="https://depth-anything-3.github.io/">Depth Anything 3</a>, whose project pages inspired this one. Point-cloud viewer built with <a href="https://threejs.org/">three.js</a>.</p>
+</footer>
+
+<dialog class="viewer-dialog" id="viewer-dialog" aria-label="Expanded reconstruction viewer"></dialog>
+
+<script src="static/js/tables.js?v=3"></script>
+<script type="module" src="static/js/demo-videos.js?v=39"></script>
+</body>
+</html>

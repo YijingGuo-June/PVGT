@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reconstruction Films · PVGT</title>
+  <link rel="stylesheet" href="static/css/style.css">
+  <link rel="stylesheet" href="static/css/cinematic.css">
+</head>
+<body class="reel-page">
+  <nav class="topnav">
+    <div class="nav-inner">
+      <a class="brand" href="./">PVGT</a>
+      <a class="reel-back" href="./#showcase">Point-of-view examples</a>
+    </div>
+  </nav>
+  <main class="reel">
+    <div class="reel-heading">
+      <h1>Reconstruction Films</h1>
+      <div class="reel-switch" aria-label="Scene type">
+        <button type="button" data-kind="static" aria-pressed="true">Static</button>
+        <button type="button" data-kind="dynamic" aria-pressed="false">Dynamic</button>
+      </div>
+    </div>
+    <video id="reel-video" class="reel-video" controls muted playsinline loop preload="metadata"></video>
+    <div class="reel-caption">
+      <h2 id="reel-title"></h2>
+      <span id="reel-source"></span>
+    </div>
+    <div id="reel-grid" class="reel-grid" aria-label="Select a scene"></div>
+    <p id="reel-status" role="status"></p>
+    <p class="reel-note">The films use PVGT depth and camera predictions. Static geometry is fused across views, and moving subjects are reconstructed from the corresponding input frames.</p>
+  </main>
+  <script src="static/js/cinematic.js?v=3" type="module"></script>
+</body>
+</html>

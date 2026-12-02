@@ -1,0 +1,194 @@
+[
+  {
+    "code": "f01",
+    "title": "Looping roller coaster orbit",
+    "kind": "static",
+    "source": "Pexels drone footage",
+    "video": "../videos/hero-roller_coaster-recon.mp4?v=3",
+    "poster": "../show/thumb_roller_coaster.jpg"
+  },
+  {
+    "code": "f02",
+    "title": "Superga Basilica colonnade",
+    "kind": "static",
+    "source": "Drone footage",
+    "video": "../videos/hero-superga_hd-recon.mp4?v=3",
+    "poster": "../show/thumb_superga_hd.jpg"
+  },
+  {
+    "code": "f03",
+    "title": "Stone ruin window FPV",
+    "kind": "static",
+    "source": "Pexels FPV footage",
+    "video": "../videos/hero-stone_window_fpv-recon.mp4?v=3",
+    "poster": "../show/thumb_stone_window_fpv.jpg"
+  },
+  {
+    "code": "f04",
+    "title": "Gothic church 340° orbit",
+    "kind": "static",
+    "source": "Drone footage",
+    "video": "../videos/hero-church_hd-recon.mp4?v=3",
+    "poster": "../show/thumb_church_hd.jpg"
+  },
+  {
+    "code": "a01",
+    "title": "Parkour railing vault",
+    "kind": "dynamic",
+    "source": "DAVIS · parkour",
+    "video": "../videos/hero-parkour-recon.mp4?v=3",
+    "poster": "../show/thumb_parkour.jpg"
+  },
+  {
+    "code": "a02",
+    "title": "Acrobatic breakdance flare",
+    "kind": "dynamic",
+    "source": "DAVIS · breakdance-flare",
+    "video": "../videos/hero-breakdance_flare-recon.mp4?v=12",
+    "poster": "../show/thumb_breakdance_flare.jpg"
+  },
+  {
+    "code": "s02",
+    "title": "Norwich Castle",
+    "kind": "static",
+    "source": "Drone footage",
+    "video": "../videos/hero-norwich-recon.mp4?v=3",
+    "poster": "s02-detail.webp"
+  },
+  {
+    "code": "s03",
+    "title": "Moritzburg Castle",
+    "kind": "static",
+    "source": "Drone footage",
+    "video": "s03.mp4?v=3",
+    "poster": "s03.webp"
+  },
+  {
+    "code": "s04",
+    "title": "Lotus Temple",
+    "kind": "static",
+    "source": "Drone footage",
+    "video": "s04.mp4?v=3",
+    "poster": "s04.webp"
+  },
+  {
+    "code": "s06",
+    "title": "Ornate stone entrance",
+    "kind": "static",
+    "source": "ETH3D",
+    "video": "s06.mp4?v=3",
+    "poster": "s06.webp"
+  },
+  {
+    "code": "s07",
+    "title": "Carved stone relief",
+    "kind": "static",
+    "source": "ETH3D",
+    "video": "s07.mp4",
+    "poster": "s07.webp"
+  },
+  {
+    "code": "s08",
+    "title": "Magenta scooter",
+    "kind": "static",
+    "source": "uCO3D",
+    "video": "s08.mp4",
+    "poster": "s08.webp"
+  },
+  {
+    "code": "s09",
+    "title": "Crossed wrenches",
+    "kind": "static",
+    "source": "uCO3D",
+    "video": "s09.mp4",
+    "poster": "s09.webp"
+  },
+  {
+    "code": "s10",
+    "title": "Folded patterned fabric",
+    "kind": "static",
+    "source": "uCO3D",
+    "video": "s10.mp4",
+    "poster": "s10.webp"
+  },
+  {
+    "code": "d01",
+    "title": "Motorcycle on a country road",
+    "kind": "dynamic",
+    "source": "Pexels footage",
+    "video": "d01.mp4?v=3",
+    "poster": "d01.webp"
+  },
+  {
+    "code": "d02",
+    "title": "SUV along a cliffside road",
+    "kind": "dynamic",
+    "source": "Pexels footage",
+    "video": "d02.mp4?v=3",
+    "poster": "d02.webp"
+  },
+  {
+    "code": "d03",
+    "title": "Cyclist on a coastal road",
+    "kind": "dynamic",
+    "source": "Pexels footage",
+    "video": "d03.mp4",
+    "poster": "d03.webp"
+  },
+  {
+    "code": "d04",
+    "title": "Cyclist at a headland plaza",
+    "kind": "dynamic",
+    "source": "Pexels footage",
+    "video": "d04.mp4?v=3",
+    "poster": "d04.webp"
+  },
+  {
+    "code": "d05",
+    "title": "Motorcycle on an open lot",
+    "kind": "dynamic",
+    "source": "Pexels footage",
+    "video": "d05.mp4?v=3",
+    "poster": "d05.webp"
+  },
+  {
+    "code": "d06",
+    "title": "SUV on a forest hairpin",
+    "kind": "dynamic",
+    "source": "Pexels footage",
+    "video": "../videos/hero-car_mountain-recon.mp4?v=3",
+    "poster": "d06-detail.webp"
+  },
+  {
+    "code": "d07",
+    "title": "Urban runner",
+    "kind": "dynamic",
+    "source": "UE r4p03 · synthetic source",
+    "video": "d07.mp4",
+    "poster": "d07.webp"
+  },
+  {
+    "code": "d08",
+    "title": "Corridor runner",
+    "kind": "dynamic",
+    "source": "UE r4p03 · synthetic source",
+    "video": "d08.mp4",
+    "poster": "d08.webp"
+  },
+  {
+    "code": "d09",
+    "title": "Lounge runner",
+    "kind": "dynamic",
+    "source": "UE r4p03 · synthetic source",
+    "video": "d09.mp4",
+    "poster": "d09.webp"
+  },
+  {
+    "code": "d10",
+    "title": "Warehouse runner",
+    "kind": "dynamic",
+    "source": "UE r4p03 · synthetic source",
+    "video": "d10.mp4",
+    "poster": "d10.webp"
+  }
+]
