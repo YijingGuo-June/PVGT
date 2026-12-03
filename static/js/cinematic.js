@@ -50,7 +50,7 @@ player.addEventListener("error", () => {
 });
 
 try {
-  const response = await fetch(root + "manifest.json?v=3");
+  const response = await fetch(root + "manifest.json?v=4");
   if (!response.ok) throw new Error("Missing film manifest");
   const films = await response.json();
   for (const filter of filters) {

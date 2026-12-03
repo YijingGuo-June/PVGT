@@ -168,22 +168,6 @@
     "poster": "d07.webp"
   },
   {
-    "code": "d08",
-    "title": "Corridor runner",
-    "kind": "dynamic",
-    "source": "UE r4p03 · synthetic source",
-    "video": "d08.mp4",
-    "poster": "d08.webp"
-  },
-  {
-    "code": "d09",
-    "title": "Lounge runner",
-    "kind": "dynamic",
-    "source": "UE r4p03 · synthetic source",
-    "video": "d09.mp4",
-    "poster": "d09.webp"
-  },
-  {
     "code": "d10",
     "title": "Warehouse runner",
     "kind": "dynamic",
