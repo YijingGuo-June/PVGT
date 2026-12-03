@@ -10,6 +10,8 @@
 <p>
   <a href="https://yijingguo-june.github.io/PVGT/"><img src="assets/readme/project-page.png" alt="Project Page" height="36"></a>
   &nbsp;
+  <a href="https://arxiv.org/pdf/2612.03790"><img src="assets/readme/paper.png" alt="Paper (PDF)" height="36"></a>
+  &nbsp;
   <a href="https://yijingguo-june.github.io/PVGT/#showcase"><img src="assets/readme/gallery.png" alt="Interactive 3D Gallery" height="36"></a>
   &nbsp;
   <a href="https://yijingguo-june.github.io/PVGT/cinematic.html"><img src="assets/readme/films.png" alt="Reconstruction Films" height="36"></a>
@@ -61,11 +63,15 @@ The source code and pretrained model weights will be released soon.
 ## Citation
 
 ```bibtex
-@unpublished{guo2027pvgt,
-  title  = {{PVGT}: Pixel-Aware Visual Geometry Transformer for Feed-Forward 3D Reconstruction},
-  author = {Guo, Yijing and Shi, Yujiao and Zhang, Xuying
-            and Jin, Modi and Li, Haoran and Ma, Yanwen
-            and Cheng, Ming-Ming and Huang, Haoyang and Duan, Nan},
-  note   = {Manuscript}
+@misc{guo2026pvgtpixelawarevisualgeometry,
+  title         = {PVGT: Pixel-Aware Visual Geometry Transformer for Feed-Forward 3D Reconstruction},
+  author        = {Yijing Guo and Yujiao Shi and Xuying Zhang and Modi Jin
+                   and Haoran Li and Yanwen Ma and Ming-Ming Cheng
+                   and Haoyang Huang and Nan Duan},
+  year          = {2026},
+  eprint        = {2612.03790},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.03790}
 }
 ```
