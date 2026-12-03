@@ -3,7 +3,7 @@
 <h2>PVGT: Pixel-Aware Visual Geometry Transformer<br>for Feed-Forward 3D Reconstruction</h2>
 
 <p>
-  Yijing Guo<sup>1,2</sup> · Yujiao Shi<sup>1</sup> · Xuying Zhang<sup>2,3†</sup> · Modi Jin<sup>3,2</sup> · Haoran Li<sup>2</sup> · Yanwen Ma<sup>4,2</sup> · Ming-Ming Cheng<sup>3</sup> · Haoyang Huang<sup>2‡</sup> · Nan Duan<sup>2</sup>
+  Yijing Guo<sup>1,2</sup> · Yujiao Shi<sup>1</sup> · Xuying Zhang<sup>2,3†</sup> · Modi Jin<sup>3,2</sup> · Haoran Li<sup>2</sup> · Yanwen Ma<sup>4,2</sup> · <br> Ming-Ming Cheng<sup>3</sup> · Haoyang Huang<sup>2‡</sup> · Nan Duan<sup>2</sup>
 </p>
 <p><sub><sup>1</sup> ShanghaiTech University &nbsp;·&nbsp; <sup>2</sup> Joy Future Academy, JD &nbsp;·&nbsp; <sup>3</sup> Nankai University &nbsp;·&nbsp; <sup>4</sup> Beihang University<br>† Corresponding author &nbsp;·&nbsp; ‡ Project lead</sub></p>
 
@@ -14,9 +14,9 @@
   &nbsp;
   <a href="https://yijingguo-june.github.io/PVGT/cinematic.html"><img src="assets/readme/films.png" alt="Reconstruction Films" height="36"></a>
   &nbsp;
-  <a href="#release-status"><img src="assets/readme/code-soon.png" alt="Source code coming soon" height="36"></a>
+  <!-- <a href="#release-status"><img src="assets/readme/code-soon.png" alt="Source code coming soon" height="36"></a>
   &nbsp;
-  <a href="#release-status"><img src="assets/readme/weights-soon.png" alt="Pretrained weights coming soon" height="36"></a>
+  <a href="#release-status"><img src="assets/readme/weights-soon.png" alt="Pretrained weights coming soon" height="36"></a> -->
 </p>
 
 <p>
