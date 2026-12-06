@@ -63,15 +63,10 @@ The source code and pretrained model weights will be released soon.
 ## Citation
 
 ```bibtex
-@misc{guo2026pvgtpixelawarevisualgeometry,
-  title         = {PVGT: Pixel-Aware Visual Geometry Transformer for Feed-Forward 3D Reconstruction},
-  author        = {Yijing Guo and Yujiao Shi and Xuying Zhang and Modi Jin
-                   and Haoran Li and Yanwen Ma and Ming-Ming Cheng
-                   and Haoyang Huang and Nan Duan},
-  year          = {2026},
-  eprint        = {2612.03790},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.CV},
-  url           = {https://arxiv.org/abs/2612.03790}
+@article{guo2026pvgt,
+  title={PVGT: Pixel-Aware Visual Geometry Transformer for Feed-Forward 3D Reconstruction},
+  author={Guo, Yijing and Shi, Yujiao and Zhang, Xuying and Jin, Modi and Li, Haoran and Ma, Yanwen and Cheng, Ming-Ming and Huang, Haoyang and Duan, Nan},
+  journal={arXiv preprint arXiv:2612.03790},
+  year={2026}
 }
 ```
